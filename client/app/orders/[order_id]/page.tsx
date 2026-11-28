@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { Suspense, useCallback, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
@@ -423,7 +423,35 @@ function PaymentInfo({ status }: { status: StatusInfo }) {
 /*  Page                                                                      */
 /* -------------------------------------------------------------------------- */
 
+/**
+ * Static page shell: it never reads URL data, so it prerenders into the
+ * route's static shell. The `useParams` read lives in `OrderContent`, wrapped
+ * in `<Suspense>` below — with `cacheComponents` enabled the param isn't known
+ * until request time, so it must have a fallback for prerendering.
+ */
 export default function OrderDetailsPage() {
+    return (
+        <main className="min-h-screen bg-[#f7f5ef] text-[#244a38]">
+            <PageHeader />
+
+            <div className="mx-auto max-w-5xl px-5 py-9 sm:px-8 sm:py-12">
+                <Link
+                    href="/orders"
+                    className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-[#244a38]/65 hover:text-[#244a38]"
+                >
+                    <ArrowLeft size={16} />
+                    Back to order history
+                </Link>
+
+                <Suspense fallback={<LoadingState />}>
+                    <OrderContent />
+                </Suspense>
+            </div>
+        </main>
+    );
+}
+
+function OrderContent() {
     const params = useParams<{ order_id: string }>();
     const orderId = params.order_id;
 
@@ -492,41 +520,29 @@ export default function OrderDetailsPage() {
     const status = order ? getStatusInfo(order.status) : null;
 
     return (
-        <main className="min-h-screen bg-[#f7f5ef] text-[#244a38]">
-            <PageHeader />
+        <>
+            {loading && <LoadingState />}
 
-            <div className="mx-auto max-w-5xl px-5 py-9 sm:px-8 sm:py-12">
-                <Link
-                    href="/orders"
-                    className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-[#244a38]/65 hover:text-[#244a38]"
-                >
-                    <ArrowLeft size={16} />
-                    Back to order history
-                </Link>
+            {!loading && error && <ErrorState message={error} onRetry={() => void loadOrder()} />}
 
-                {loading && <LoadingState />}
+            {!loading && !error && order && status && (
+                <>
+                    <OrderSummary order={order} status={status} />
+                    <OrderItems order={order} canDownload={order.status.toLowerCase() === "paid"} />
+                    <PaymentInfo status={status} />
 
-                {!loading && error && <ErrorState message={error} onRetry={() => void loadOrder()} />}
-
-                {!loading && !error && order && status && (
-                    <>
-                        <OrderSummary order={order} status={status} />
-                        <OrderItems order={order} canDownload={order.status.toLowerCase() === "paid"} />
-                        <PaymentInfo status={status} />
-
-                        <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-                            <Link href="/orders" className={`${primaryBtn} px-6`}>
-                                <ArrowLeft size={17} />
-                                All orders
-                            </Link>
-                            <Link href="/" className={`${secondaryBtn} px-6`}>
-                                <BookOpen size={17} />
-                                Continue shopping
-                            </Link>
-                        </div>
-                    </>
-                )}
-            </div>
-        </main>
+                    <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+                        <Link href="/orders" className={`${primaryBtn} px-6`}>
+                            <ArrowLeft size={17} />
+                            All orders
+                        </Link>
+                        <Link href="/" className={`${secondaryBtn} px-6`}>
+                            <BookOpen size={17} />
+                            Continue shopping
+                        </Link>
+                    </div>
+                </>
+            )}
+        </>
     );
 }
