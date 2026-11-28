@@ -142,6 +142,13 @@ function getItemBook(item: CartItem, books: Book[]): Book {
   };
 }
 
+const eyebrow =
+  "text-[11px] font-medium uppercase tracking-[0.24em] text-[#8a7a55]";
+const pill =
+  "inline-flex h-10 items-center justify-center gap-2 rounded-full border border-[#e3dccb] bg-[#fbf8f1] px-3.5 text-sm font-medium text-[#1f3d2f] transition hover:border-[#1f3d2f] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer";
+const btn =
+  "inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-[#1f3d2f] px-5 py-3 text-sm font-semibold text-[#f6f2e9] transition hover:bg-[#2b5240] disabled:cursor-not-allowed disabled:opacity-50";
+
 export default function Home() {
   const router = useRouter();
 
@@ -534,35 +541,26 @@ export default function Home() {
 
   return (
     <AuthGuard>
-      <main className="min-h-screen bg-[#f7f5ef] text-[#202c25]">
+      <main className="min-h-screen bg-[#f6f2e9] text-[#16231c] antialiased">
         {/* Header */}
-        <header className="sticky top-0 z-30 border-b border-[#e7e4da] bg-[#fbfaf6]/95 backdrop-blur">
-          <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-5 py-4 sm:px-8 lg:px-12">
-            <a href="/" className="flex shrink-0 items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#244a38] text-lg font-semibold text-white">
+        <header className="sticky top-0 z-30 border-b border-[#e3dccb] bg-[#f6f2e9]/85 backdrop-blur-xl">
+          <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-5 sm:px-8 lg:px-12">
+            <a href="/" className="flex items-center gap-3">
+              <span className="grid h-9 w-9 place-items-center border border-[#1f3d2f] font-serif text-lg text-[#1f3d2f]">
                 R
-              </div>
-              <div>
-                <p className="text-xl font-semibold tracking-tight">Readab</p>
-                <p className="hidden text-[10px] uppercase tracking-[0.22em] text-[#7c837a] sm:block">
-                  The reading room
-                </p>
-              </div>
+              </span>
+              <span className="font-serif text-2xl tracking-tight">Readab</span>
             </a>
 
-            <div className="hidden items-center gap-2 rounded-full border border-[#e5e2d8] bg-white px-4 py-2 text-xs text-[#72786f] md:flex">
-              <span className="h-2 w-2 rounded-full bg-[#60846a]" />
-              Your personal library
-            </div>
-
-            <div className="flex items-center gap-2 sm:gap-3">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => router.push("/orders")}
-                className="inline-flex items-center gap-2 rounded-full border border-[#dddcd1] px-3 py-2.5 text-xs font-medium text-[#244a38] transition hover:border-[#244a38] hover:bg-[#f0f2eb] sm:px-4 sm:text-sm"
+                aria-label="My orders"
+                className={pill}
               >
                 <Package className="h-4 w-4" />
-                <span>My orders</span>
+                <span className="hidden sm:inline">Orders</span>
               </button>
 
               <button
@@ -572,22 +570,23 @@ export default function Home() {
                   void loadCart();
                 }}
                 aria-label={`Open cart, ${cartItemCount} items`}
-                className="relative flex h-10 items-center gap-2 rounded-full border border-[#dddcd1] bg-white px-3 text-sm font-medium text-[#244a38] transition hover:border-[#244a38] hover:bg-[#f0f2eb] sm:px-4"
+                className={pill}
               >
-                <ShoppingBag className="h-5 w-5" />
+                <ShoppingBag className="h-4 w-4" />
                 <span className="hidden sm:inline">Cart</span>
-                <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-[#244a38] px-1 text-[10px] font-semibold text-white">
+                <span className="grid h-5 min-w-5 place-items-center rounded-full bg-[#b08d4f] px-1.5 text-[10px] font-semibold tabular-nums text-white">
                   {cartItemCount}
                 </span>
               </button>
 
               {!loadingUser && user && (
-                <div
+                <span
                   title={user.username}
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e4e9dc] text-sm font-semibold text-[#244a38]"
+                  aria-label={user.username}
+                  className="grid h-10 w-10 place-items-center rounded-full bg-[#1f3d2f] text-sm font-semibold text-[#f6f2e9]"
                 >
                   {user.username.charAt(0).toUpperCase()}
-                </div>
+                </span>
               )}
 
               <button
@@ -595,14 +594,14 @@ export default function Home() {
                 onClick={handleLogout}
                 disabled={loggingOut}
                 aria-label="Log out"
-                className="inline-flex items-center gap-2 rounded-full border border-[#dddcd1] px-3 py-2.5 text-xs font-medium text-[#244a38] transition hover:border-[#244a38] hover:bg-[#244a38] hover:text-white disabled:cursor-not-allowed disabled:opacity-50 sm:px-4 sm:text-sm"
+                className={pill}
               >
                 {loggingOut ? (
                   <LoaderCircle className="h-4 w-4 animate-spin" />
                 ) : (
                   <LogOut className="h-4 w-4" />
                 )}
-                <span className="hidden sm:inline">
+                <span className="hidden md:inline">
                   {loggingOut ? "Logging out..." : "Log out"}
                 </span>
               </button>
@@ -613,135 +612,107 @@ export default function Home() {
         {logoutError && (
           <div
             role="alert"
-            className="mx-auto mt-4 max-w-7xl rounded-xl border border-red-200 bg-red-50 px-5 py-3 text-sm text-red-700"
+            className="mx-auto mt-4 max-w-7xl rounded-lg border border-red-200 bg-red-50 px-5 py-3 text-sm text-red-700"
           >
             {logoutError}
           </div>
         )}
 
-        <div className="mx-auto max-w-7xl px-5 pb-16 pt-8 sm:px-8 sm:pt-12 lg:px-12">
-          {/* Welcome banner */}
-          <section className="relative overflow-hidden rounded-[28px] bg-[#244a38] px-6 py-9 text-white sm:px-10 sm:py-12 lg:px-14 lg:py-14">
-            <div className="pointer-events-none absolute -right-12 -top-20 h-64 w-64 rounded-full border border-white/10 sm:right-10 sm:h-80 sm:w-80" />
-            <div className="pointer-events-none absolute -right-2 -top-10 h-48 w-48 rounded-full border border-white/10 sm:right-20 sm:h-64 sm:w-64" />
-            <div className="pointer-events-none absolute -bottom-32 right-20 h-64 w-64 rounded-full bg-white/[0.03] blur-2xl" />
-
-            <div className="relative max-w-2xl">
-              <p className="mb-4 text-xs font-medium uppercase tracking-[0.24em] text-[#c5d5c3]">
+        <div className="mx-auto max-w-7xl px-5 pb-20 pt-8 sm:px-8 sm:pt-12 lg:px-12">
+          {/* Hero */}
+          <section className="overflow-hidden rounded-3xl bg-[#1f3d2f] text-[#f6f2e9]">
+            <div className="px-7 py-12 sm:px-12 sm:py-16 lg:px-16 lg:py-20">
+              <p className="mb-6 text-[11px] font-medium uppercase tracking-[0.28em] text-[#d9c08a]">
                 A space for your next chapter
               </p>
 
               {loadingUser ? (
-                <div className="h-10 w-56 animate-pulse rounded-lg bg-white/10" />
+                <div className="h-14 w-72 animate-pulse rounded bg-white/10" />
               ) : user ? (
-                <h1 className="text-3xl font-medium tracking-tight sm:text-5xl">
+                <h1 className="max-w-3xl font-serif text-5xl leading-[1.02] tracking-tight sm:text-7xl">
                   Welcome back,{" "}
-                  <span className="font-serif italic text-[#d6dfc9]">
-                    {user.username}
-                  </span>
-                  .
+                  <span className="italic text-[#d9c08a]">{user.username}</span>.
                 </h1>
               ) : (
-                <h1 className="text-3xl font-medium tracking-tight sm:text-5xl">
+                <h1 className="max-w-3xl font-serif text-5xl leading-[1.02] tracking-tight sm:text-7xl">
                   Your next chapter starts here.
                 </h1>
               )}
 
-              <p className="mt-4 max-w-lg text-sm leading-7 text-[#d0d9d0] sm:text-base">
+              <p className="mt-6 max-w-md text-base leading-7 text-[#c9d4c8]">
                 Good books make room for new ideas. Find something worth
                 spending time with.
               </p>
 
               <a
                 href="#books"
-                className="mt-7 inline-flex items-center gap-3 rounded-full bg-[#f1eee4] px-5 py-3 text-sm font-semibold text-[#244a38] transition hover:bg-white"
+                className="mt-9 inline-flex items-center gap-3 rounded-full bg-[#f6f2e9] px-6 py-3.5 text-sm font-semibold text-[#1f3d2f] transition hover:bg-white"
               >
                 Explore the collection
                 <ArrowDownRight className="h-4 w-4" />
               </a>
             </div>
+
+            {/* Account strip */}
+            <dl className="grid divide-y divide-white/10 border-t border-white/10 sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+              <div className="px-7 py-5 sm:px-12 lg:px-16">
+                <dt className="flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-[#9fb2a2]">
+                  <UserRound className="h-3.5 w-3.5" /> Account
+                </dt>
+                <dd className="mt-1.5 truncate text-sm">
+                  {loadingUser ? (
+                    <span className="inline-block h-4 w-40 animate-pulse rounded bg-white/10" />
+                  ) : user ? (
+                    user.email
+                  ) : (
+                    <span className="text-red-300">
+                      {userError || "Account details unavailable."}
+                    </span>
+                  )}
+                </dd>
+              </div>
+              <div className="px-7 py-5 sm:px-12">
+                <dt className="flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-[#9fb2a2]">
+                  <Clock3 className="h-3.5 w-3.5" /> Member since
+                </dt>
+                <dd className="mt-1.5 text-sm">
+                  {loadingUser ? (
+                    <span className="inline-block h-4 w-28 animate-pulse rounded bg-white/10" />
+                  ) : user ? (
+                    joinedDate
+                  ) : (
+                    "Not available"
+                  )}
+                </dd>
+              </div>
+            </dl>
           </section>
 
-          {/* Account overview */}
-          <section className="mt-6 grid gap-4 sm:grid-cols-2">
-            <div className="rounded-2xl border border-[#e8e5db] bg-[#fbfaf6] p-5 sm:p-6">
-              <div className="flex items-center gap-2 text-[#82877e]">
-                <UserRound className="h-4 w-4" />
-                <p className="text-xs font-medium uppercase tracking-[0.16em]">
-                  Your account
-                </p>
-              </div>
-
-              {loadingUser ? (
-                <div className="mt-4 h-6 w-32 animate-pulse rounded bg-[#e9e7df]" />
-              ) : user ? (
-                <>
-                  <p className="mt-3 text-lg font-semibold">{user.username}</p>
-                  <p className="mt-1 break-all text-sm text-[#858980]">
-                    {user.email}
-                  </p>
-                </>
-              ) : (
-                <p className="mt-3 text-sm text-red-700">
-                  {userError || "Account details unavailable."}
-                </p>
-              )}
-
-              <p className="mt-3 text-sm text-[#858980]">Reader profile</p>
-            </div>
-
-            <div className="rounded-2xl border border-[#e8e5db] bg-[#fbfaf6] p-5 sm:p-6">
-              <div className="flex items-center gap-2 text-[#82877e]">
-                <Clock3 className="h-4 w-4" />
-                <p className="text-xs font-medium uppercase tracking-[0.16em]">
-                  Member since
-                </p>
-              </div>
-
-              {loadingUser ? (
-                <div className="mt-4 h-6 w-36 animate-pulse rounded bg-[#e9e7df]" />
-              ) : user ? (
-                <p className="mt-3 text-lg font-semibold">{joinedDate}</p>
-              ) : (
-                <p className="mt-3 text-sm text-[#858980]">Not available</p>
-              )}
-
-              <p className="mt-1 text-sm text-[#858980]">
-                Your reading journey began
-              </p>
-            </div>
-          </section>
-
-          {/* Book collection */}
-          <section id="books" className="scroll-mt-28 pt-14">
-            <div className="mb-7 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+          {/* Collection */}
+          <section id="books" className="scroll-mt-24 pt-20">
+            <div className="mb-10 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
               <div>
-                <p className="mb-2 text-xs font-medium uppercase tracking-[0.2em] text-[#7d8579]">
-                  Curated for curious minds
-                </p>
-                <h2 className="font-serif text-3xl tracking-tight sm:text-4xl">
+                <p className={eyebrow}>Curated for curious minds</p>
+                <h2 className="mt-3 font-serif text-5xl tracking-tight">
                   The collection
                 </h2>
-                <p className="mt-2 text-sm text-[#7c8178]">
-                  Discover your next great read.
-                </p>
               </div>
 
-              <label className="flex w-full items-center gap-3 rounded-full border border-[#e4e1d7] bg-[#fbfaf6] px-4 py-3 sm:max-w-xs">
-                <Search className="h-4 w-4 shrink-0 text-[#7c8178]" />
+              <label className="flex w-full items-center gap-3 border-b border-[#16231c]/25 py-2.5 transition focus-within:border-[#1f3d2f] sm:max-w-xs">
+                <Search className="h-4 w-4 shrink-0 text-[#6f7569]" />
                 <input
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                   placeholder="Search titles or authors"
                   aria-label="Search books"
-                  className="w-full bg-transparent text-sm outline-none placeholder:text-[#9a9b92]"
+                  className="w-full bg-transparent text-sm outline-none placeholder:text-[#9a9b8e]"
                 />
                 {search && (
                   <button
                     type="button"
                     aria-label="Clear search"
                     onClick={() => setSearch("")}
-                    className="text-xs text-[#858980] hover:text-[#244a38]"
+                    className="cursor-pointer text-xs text-[#6f7569] hover:text-[#1f3d2f]"
                   >
                     Clear
                   </button>
@@ -749,28 +720,22 @@ export default function Home() {
               </label>
             </div>
 
-            <div className="mb-4 flex items-center justify-between">
-              <p className="text-sm text-[#7c8178]">
-                {loadingBooks
-                  ? "Finding your books..."
-                  : `${filteredBooks.length} ${filteredBooks.length === 1 ? "book" : "books"
-                  }`}
-              </p>
-              <span className="text-xs uppercase tracking-[0.16em] text-[#858980]">
-                Readab library
-              </span>
-            </div>
+            <p className="mb-8 border-t border-[#e3dccb] pt-4 text-sm text-[#6f7569]">
+              {loadingBooks
+                ? "Finding your books..."
+                : `${filteredBooks.length} ${filteredBooks.length === 1 ? "book" : "books"}`}
+            </p>
 
             {booksError && (
               <div
                 role="alert"
-                className="mb-5 rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-700"
+                className="mb-6 rounded-lg border border-red-200 bg-red-50 p-5 text-sm text-red-700"
               >
                 <p>{booksError}</p>
                 <button
                   type="button"
                   onClick={() => window.location.reload()}
-                  className="mt-3 font-semibold underline underline-offset-4"
+                  className="mt-3 cursor-pointer font-semibold underline underline-offset-4"
                 >
                   Try again
                 </button>
@@ -778,23 +743,23 @@ export default function Home() {
             )}
 
             {loadingBooks ? (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {[1, 2, 3].map((item) => (
-                  <div
-                    key={item}
-                    className="h-80 animate-pulse rounded-2xl border border-[#e8e5db] bg-[#eeece4]"
-                  />
+              <div className="grid grid-cols-2 gap-x-6 gap-y-12 sm:grid-cols-3 lg:grid-cols-4">
+                {[1, 2, 3, 4].map((item) => (
+                  <div key={item}>
+                    <div className="aspect-[2/3] animate-pulse rounded-sm bg-[#ebe5d5]" />
+                    <div className="mt-4 h-4 w-3/4 animate-pulse rounded bg-[#ebe5d5]" />
+                  </div>
                 ))}
               </div>
             ) : !booksError && filteredBooks.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-[#d9d7cc] bg-[#fbfaf6] px-6 py-16 text-center">
-                <BookOpen className="mx-auto h-8 w-8 text-[#82917e]" />
-                <p className="mt-4 font-serif text-2xl">
+              <div className="rounded-2xl border border-dashed border-[#d9d1bc] px-6 py-20 text-center">
+                <BookOpen className="mx-auto h-8 w-8 text-[#8a7a55]" />
+                <p className="mt-4 font-serif text-3xl">
                   {books.length === 0
                     ? "Your shelves are waiting."
                     : "No matches found."}
                 </p>
-                <p className="mt-2 text-sm text-[#81867d]">
+                <p className="mt-2 text-sm text-[#6f7569]">
                   {books.length === 0
                     ? "Books added to the library will appear here."
                     : "Try another book title or author."}
@@ -802,67 +767,53 @@ export default function Home() {
               </div>
             ) : (
               !booksError && (
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {filteredBooks.map((book, index) => {
+                <div className="grid grid-cols-2 gap-x-6 gap-y-14 sm:grid-cols-3 lg:grid-cols-4">
+                  {filteredBooks.map((book) => {
                     const alreadyInCart = cart.some(
                       (item) => item.book_id === book.id
                     );
 
                     return (
-                      <article
-                        key={book.id}
-                        className="group relative flex min-h-[390px] flex-col rounded-2xl border border-[#e8e5db] bg-[#fbfaf6] p-5 transition duration-200 hover:-translate-y-1 hover:border-[#c4cebd] hover:shadow-lg hover:shadow-[#283b2c]/5 sm:p-6"
-                      >
-                        <div className="flex items-start justify-between gap-3">
+                      <article key={book.id} className="group flex flex-col">
+                        <div className="relative aspect-[2/3] overflow-hidden rounded-sm bg-[#ebe5d5] shadow-[0_18px_30px_-18px_rgba(22,35,28,0.55)] ring-1 ring-black/5 transition duration-300 group-hover:-translate-y-1.5">
                           {book.cover_image ? (
                             <img
                               src={book.cover_image}
                               alt={`Cover of ${book.title}`}
-                              className="w-full h-full shrink-0 rounded-lg object-cover shadow-md shadow-black/10" />
+                              className="h-full w-full object-cover"
+                            />
                           ) : (
-                            <div className="flex h-40 w-28 shrink-0 items-center justify-center rounded-lg border border-[#dce1d4] bg-[#e9ecdf] px-3 text-center">
-                              <span className="font-serif text-sm leading-5 text-[#45604a]">
+                            <div className="grid h-full place-items-center p-6 text-center">
+                              <span className="font-serif text-xl leading-snug text-[#45604a]">
                                 {book.title}
                               </span>
                             </div>
                           )}
-
-                          <span className="absolute right-1 rounded-full border border-[#e6e3d9] bg-white px-3 py-1 text-[10px] tracking-[0.15em] text-[#858980]">
-                            {String(index + 1).padStart(2, "0")}
-                          </span>
                         </div>
 
                         <div className="mt-5 flex-1">
-                          <h3 className="font-serif text-xl leading-snug tracking-tight">
+                          <h3 className="line-clamp-2 font-serif text-xl leading-snug tracking-tight">
                             {book.title}
                           </h3>
-                          <p className="mt-2 text-sm text-[#7c8178]">
-                            by {book.author}
+                          <p className="mt-1 text-sm text-[#6f7569]">
+                            {book.author}
                           </p>
                         </div>
 
-                        <div className="mt-5 flex items-center justify-between border-t border-[#e9e6dd] pt-4">
-                          <div>
-                            <span className="block text-[10px] uppercase tracking-[0.17em] text-[#858980]">
-                              Price
-                            </span>
-                            <span className="mt-1 block text-base font-semibold text-[#244a38]">
-                              {formatPrice(book.price)}
-                            </span>
-                          </div>
-
+                        <div className="mt-4 flex items-center justify-between gap-2">
+                          <span className="text-base font-semibold tabular-nums text-[#1f3d2f]">
+                            {formatPrice(book.price)}
+                          </span>
                           <button
                             type="button"
                             onClick={() => handleAddToCart(book)}
                             disabled={addingBookId === book.id}
-                            className="inline-flex items-center cursor-pointer justify-center gap-2 rounded-full bg-[#244a38] px-4 py-3 text-xs font-semibold text-white transition hover:bg-[#315c46] disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
+                            className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#1f3d2f] px-4 py-2 text-xs font-semibold text-[#1f3d2f] transition hover:bg-[#1f3d2f] hover:text-[#f6f2e9] disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             {addingBookId === book.id ? (
-                              <LoaderCircle className="h-4 w-4 animate-spin" />
-                            ) : alreadyInCart ? (
-                              <ShoppingBag className="h-4 w-4" />
+                              <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
                             ) : (
-                              <ShoppingBag className="h-4 w-4" />
+                              <ShoppingBag className="h-3.5 w-3.5" />
                             )}
                             {addingBookId === book.id
                               ? "Adding..."
@@ -879,8 +830,8 @@ export default function Home() {
             )}
           </section>
 
-          <footer className="mt-16 flex flex-col justify-between gap-3 border-t border-[#e5e2d8] pt-6 text-xs text-[#858980] sm:flex-row">
-            <p className="font-medium tracking-wide">READAB</p>
+          <footer className="mt-24 flex flex-col justify-between gap-3 border-t border-[#e3dccb] pt-6 text-xs text-[#6f7569] sm:flex-row">
+            <p className="font-serif text-base text-[#16231c]">Readab</p>
             <p>A little time with a book goes a long way.</p>
           </footer>
         </div>
@@ -891,10 +842,9 @@ export default function Home() {
           aria-label="Close shopping cart"
           tabIndex={cartOpen ? 0 : -1}
           onClick={() => setCartOpen(false)}
-          className={`fixed inset-0 z-40 cursor-default bg-[#14251b]/40 backdrop-blur-[2px] transition-opacity duration-300 ${cartOpen
-              ? "pointer-events-auto opacity-100"
-              : "pointer-events-none opacity-0"
-            }`}
+          className={`fixed inset-0 z-40 cursor-default bg-[#0f1c15]/50 backdrop-blur-sm transition-opacity duration-300 ${
+            cartOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
+          }`}
         />
 
         {/* Cart drawer */}
@@ -903,28 +853,23 @@ export default function Home() {
           aria-modal="true"
           aria-label="Shopping cart"
           aria-hidden={!cartOpen}
-          className={`fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l border-[#e8e5db] bg-[#fbfaf6] shadow-2xl shadow-black/10 transition-transform duration-300 ease-in-out ${cartOpen ? "translate-x-0" : "translate-x-full"
-            }`}
+          className={`fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col bg-[#f6f2e9] shadow-2xl shadow-black/20 transition-transform duration-300 ease-in-out ${
+            cartOpen ? "translate-x-0" : "translate-x-full"
+          }`}
         >
-          <div className="flex items-center justify-between border-b border-[#e8e5db] px-5 py-5 sm:px-7">
+          <div className="flex items-start justify-between border-b border-[#e3dccb] px-6 py-6 sm:px-8">
             <div>
-              <p className="text-[10px] font-medium uppercase tracking-[0.22em] text-[#7d8579]">
-                Your selection
-              </p>
-              <h2 className="mt-1 font-serif text-2xl text-[#202c25]">
-                Shopping cart
-              </h2>
-              <p className="mt-1 text-xs text-[#858980]">
-                {cartItemCount} {cartItemCount === 1 ? "item" : "items"} in
-                your cart
+              <p className={eyebrow}>Your selection</p>
+              <h2 className="mt-2 font-serif text-3xl">Shopping cart</h2>
+              <p className="mt-1 text-xs text-[#6f7569]">
+                {cartItemCount} {cartItemCount === 1 ? "item" : "items"}
               </p>
             </div>
-
             <button
               type="button"
               onClick={() => setCartOpen(false)}
               aria-label="Close cart"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-[#e3e0d6] text-[#244a38] transition hover:bg-[#e9ecdf]"
+              className="grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-[#e3dccb] text-[#1f3d2f] transition hover:border-[#1f3d2f]"
             >
               <X className="h-5 w-5" />
             </button>
@@ -933,22 +878,21 @@ export default function Home() {
           {cartError && (
             <div
               role="alert"
-              className="mx-5 mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 sm:mx-7"
+              className="mx-6 mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 sm:mx-8"
             >
               <p>{cartError}</p>
               <button
                 type="button"
                 onClick={() => void loadCart()}
-                className="mt-2 font-semibold cursor-pointer underline underline-offset-4"
+                className="mt-2 cursor-pointer font-semibold underline underline-offset-4"
               >
                 Retry loading cart
               </button>
-
               {pendingOrderId !== null && (
                 <button
                   type="button"
                   onClick={() => router.push("/orders")}
-                  className="ml-4 mt-2 font-semibold cursor-pointer underline underline-offset-4"
+                  className="ml-4 mt-2 cursor-pointer font-semibold underline underline-offset-4"
                 >
                   View order #{pendingOrderId}
                 </button>
@@ -956,61 +900,50 @@ export default function Home() {
             </div>
           )}
 
-          <div className="flex-1 overflow-y-auto px-5 py-5 sm:px-7">
+          <div className="flex-1 overflow-y-auto px-6 py-6 sm:px-8">
             {loadingCart && cart.length === 0 ? (
               <div className="space-y-4">
                 {[1, 2].map((item) => (
-                  <div
-                    key={item}
-                    className="h-28 animate-pulse rounded-2xl bg-[#eeece4]"
-                  />
+                  <div key={item} className="h-28 animate-pulse rounded-lg bg-[#ebe5d5]" />
                 ))}
               </div>
             ) : cart.length === 0 ? (
               <div className="flex h-full min-h-72 flex-col items-center justify-center text-center">
-                <div className="flex h-20 w-20 items-center justify-center rounded-full bg-[#e9ecdf] text-[#244a38]">
-                  <ShoppingBag className="h-9 w-9" />
-                </div>
-                <h3 className="mt-6 font-serif text-2xl">
-                  Your cart is waiting
-                </h3>
-                <p className="mt-2 max-w-xs text-sm leading-6 text-[#858980]">
-                  Find a book that catches your eye and add it to your
-                  collection.
+                <ShoppingBag className="h-9 w-9 text-[#8a7a55]" strokeWidth={1.4} />
+                <h3 className="mt-5 font-serif text-3xl">Your cart is empty</h3>
+                <p className="mt-2 max-w-xs text-sm leading-6 text-[#6f7569]">
+                  Find a book that catches your eye and add it to your collection.
                 </p>
                 <button
                   type="button"
                   onClick={() => {
                     setCartOpen(false);
-                    document
-                      .getElementById("books")
-                      ?.scrollIntoView({ behavior: "smooth" });
+                    document.getElementById("books")?.scrollIntoView({ behavior: "smooth" });
                   }}
-                  className="mt-6 rounded-full cursor-pointer bg-[#244a38] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#315c46]"
+                  className={`${btn} mt-7`}
                 >
                   Explore books
                 </button>
               </div>
             ) : (
-              <div className="space-y-4">
+              <div className="divide-y divide-[#e3dccb]">
                 {cart.map((item, index) => {
                   const book = getItemBook(item, books);
-                  const lineTotal =
-                    Number(book.price || 0) * Number(item.quantity || 1);
+                  const lineTotal = Number(book.price || 0) * Number(item.quantity || 1);
 
                   return (
                     <article
                       key={`${item.book_id}-${item.id ?? index}`}
-                      className="flex gap-4 rounded-2xl border border-[#e8e5db] bg-white p-4"
+                      className="flex gap-4 py-5 first:pt-0"
                     >
                       {book.cover_image ? (
                         <img
                           src={book.cover_image}
                           alt={`Cover of ${book.title}`}
-                          className="h-28 w-[76px] shrink-0 rounded-lg object-cover"
+                          className="h-28 w-[76px] shrink-0 rounded-sm object-cover shadow-md shadow-black/15"
                         />
                       ) : (
-                        <div className="flex h-28 w-[76px] shrink-0 items-center justify-center rounded-lg border border-[#dce1d4] bg-[#e9ecdf] p-2 text-center">
+                        <div className="grid h-28 w-[76px] shrink-0 place-items-center rounded-sm bg-[#ebe5d5] p-2 text-center">
                           <span className="font-serif text-xs leading-4 text-[#45604a]">
                             {book.title}
                           </span>
@@ -1018,27 +951,21 @@ export default function Home() {
                       )}
 
                       <div className="flex min-w-0 flex-1 flex-col">
-                        <h3 className="line-clamp-2 font-serif text-base leading-snug text-[#202c25]">
+                        <h3 className="line-clamp-2 font-serif text-lg leading-snug">
                           {book.title}
                         </h3>
-                        <p className="mt-1 line-clamp-1 text-xs text-[#858980]">
-                          by {book.author}
+                        <p className="mt-0.5 line-clamp-1 text-xs text-[#6f7569]">
+                          {book.author} · Qty {item.quantity}
                         </p>
-                        <p className="mt-2 text-xs text-[#858980]">
-                          Quantity: {item.quantity}
-                        </p>
-
                         <div className="mt-auto flex items-end justify-between gap-2 pt-3">
-                          <span className="text-sm font-semibold text-[#244a38]">
+                          <span className="text-sm font-semibold tabular-nums text-[#1f3d2f]">
                             {formatPrice(lineTotal)}
                           </span>
                           <button
                             type="button"
-                            onClick={() =>
-                              handleRemoveFromCart(item.book_id)
-                            }
+                            onClick={() => handleRemoveFromCart(item.book_id)}
                             disabled={removingBookId === item.book_id}
-                            className="text-xs cursor-pointer font-medium text-[#9a6259] underline underline-offset-4 transition hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="cursor-pointer text-xs font-medium text-[#9a6259] underline underline-offset-4 transition hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             {removingBookId === item.book_id ? (
                               <span className="inline-flex items-center gap-1">
@@ -1058,25 +985,22 @@ export default function Home() {
             )}
           </div>
 
-          <div className="border-t border-[#e8e5db] bg-[#f7f5ef] px-5 py-5 sm:px-7">
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-[#7c8178]">Subtotal</span>
-              <span className="font-serif text-2xl font-semibold text-[#244a38]">
+          <div className="border-t border-[#e3dccb] bg-[#fbf8f1] px-6 py-6 sm:px-8">
+            <div className="flex items-baseline justify-between">
+              <span className="text-sm text-[#6f7569]">Subtotal</span>
+              <span className="font-serif text-3xl tabular-nums text-[#1f3d2f]">
                 {formatPrice(cartTotal)}
               </span>
             </div>
-
-            <p className="mt-2 text-xs leading-5 text-[#858980]">
+            <p className="mt-2 text-xs leading-5 text-[#6f7569]">
               Your final order total is calculated and validated by the server.
             </p>
 
             <button
               type="button"
               onClick={handleCheckout}
-              disabled={
-                cart.length === 0 || loadingCart || creatingOrder
-              }
-              className="mt-5 flex cursor-pointer w-full items-center justify-center gap-2 rounded-full bg-[#244a38] px-5 py-4 text-sm font-semibold text-white transition hover:bg-[#315c46] disabled:cursor-not-allowed disabled:opacity-40"
+              disabled={cart.length === 0 || loadingCart || creatingOrder}
+              className={`${btn} mt-5 w-full py-4`}
             >
               {creatingOrder ? (
                 <>
@@ -1094,7 +1018,7 @@ export default function Home() {
             <button
               type="button"
               onClick={() => setCartOpen(false)}
-              className="mt-3 w-full cursor-pointer rounded-full border border-[#dddcd1] px-5 py-3 text-sm font-medium text-[#244a38] transition hover:bg-white"
+              className="mt-3 w-full cursor-pointer rounded-full border border-[#e3dccb] px-5 py-3 text-sm font-medium text-[#1f3d2f] transition hover:border-[#1f3d2f]"
             >
               Continue browsing
             </button>
@@ -1102,7 +1026,7 @@ export default function Home() {
             <button
               type="button"
               onClick={() => router.push("/orders")}
-              className="mt-3 inline-flex cursor-pointer w-full items-center justify-center gap-2 px-5 py-2 text-xs font-medium text-[#687267] transition hover:text-[#244a38]"
+              className="mt-2 inline-flex w-full cursor-pointer items-center justify-center gap-2 px-5 py-2 text-xs font-medium text-[#6f7569] transition hover:text-[#1f3d2f]"
             >
               <Package className="h-4 w-4" />
               View order history
